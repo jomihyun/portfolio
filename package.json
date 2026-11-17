@@ -1,35 +1,20 @@
 {
-  "devDependencies": {
-    "browser-sync": "^3.0.4",
-    "concurrently": "^9.2.0",
-    "del": "^8.0.0",
-    "gulp": "^5.0.1",
-    "gulp-rev": "^11.0.0",
-    "gulp-rev-delete-original": "^0.2.3",
-    "gulp-rev-rewrite": "^6.0.0",
-    "nodemon": "^3.1.10",
-    "sass": "^1.90.0"
-  },
+  "name": "jomihyun-portfolio-react",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "build": "node add-version.js",
-    "watch": "nodemon --ignore index.html --exec \"npm run build\"",
-    "scss": "sass --watch styles.scss:styles.css",
-    "serve": "browser-sync start --server --files \"styles.css, *.html\"",
-    "dev": "concurrently \"npm run scss\" \"npm run serve\""
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
-  "name": "por",
-  "version": "1.0.0",
-  "main": "main.js",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/jomihyun/portfolio.git"
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "gsap": "^3.14.1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/jomihyun/portfolio/issues"
-  },
-  "homepage": "https://github.com/jomihyun/portfolio#readme",
-  "description": ""
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.1.0",
+    "vite": "^7.2.0"
+  }
 }
