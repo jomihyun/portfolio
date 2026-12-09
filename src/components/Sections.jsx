@@ -1,104 +1,203 @@
-import mainBg from '../../images/main_bg_new.jpg';
-import profileImage from '../../images/jmh.jpg';
-import yang from '../../images/yang.png';
-import ace from '../../images/ace.png';
-import rain from '../../images/rain.png';
-import bong from '../../images/bong.png';
-import mung from '../../images/mung.png';
-import dam from '../../images/dam.png';
-import bnf from '../../images/bnf.png';
+import { useRef, useState } from 'react';
+import profileImage from '../../images/optimized/jmh-600.jpg';
+import { portfolioRepository, projectStack, works } from '../data/portfolio.js';
+import ProjectDetail from './ProjectDetail.jsx';
+import SectionTitle, { RevealLetters } from './SectionTitle.jsx';
+import useWorkGallery from '../hooks/useWorkGallery.js';
 
-const skills = ['HTML', 'CSS', 'SCSS', 'JavaScript', 'jQuery', 'Figma', 'Jira', 'Git', 'Slack', 'Gulp', 'Photoshop'];
-const works = [
-  { name: '양재성모안과', title: '양재성모안과 모바일', description: '21.01. 메인/상세페이지/유지보수운영', stack: 'HTML / CSS / jQuery / JavaScript / PHP', image: yang, url: 'http://yjeye.co.kr?ps_mobile=on' },
-  { name: '에이스 여성의원', title: '에이스 여성의원', description: '21.02. 메인/상세페이지/게시판/유지보수운영', stack: 'HTML/CSS/JQUERY/JAVASCRIPT/PHP', image: ace, url: 'http://www.acewomen.co.kr' },
-  { name: '무지개세무법인', title: '무지개세무법인', description: '21.03 ~ 04. 메인/상세페이지/게시판/유지보수운영', stack: 'HTML/CSS/JQUERY/JAVASCRIPT/PHP', image: rain, url: 'http://www.taxclinic.co.kr' },
-  { name: '봉봉성형외과', title: '봉봉성형외과', description: '21.04 ~ 05. 메인/상세페이지/게시판/유지보수운영', stack: 'HTML/CSS/JQUERY/JAVASCRIPT/PHP', image: bong, url: 'http://www.bongbongclinic.com' },
-  { name: '명진단영상검진센터', title: '명진단영상검진센터', description: '21.06 ~ 07. 메인/상세페이지/게시판/유지보수운영', stack: 'HTML/CSS/JQUERY/JAVASCRIPT/PHP', image: mung, url: 'http://mdrc.co.kr' },
-  { name: '담청', title: '담청', description: '21.08 ~ 09. 메인/상세페이지/게시판/유지보수운영', stack: 'HTML/CSS/JQUERY/JAVASCRIPT/PHP', image: dam, url: 'http://troutmarket.co.kr' },
-  { name: '비엔에프솔루션', title: '비엔에프솔루션', description: '21.10. 메인/상세페이지/게시판/유지보수운영', stack: 'HTML/CSS/JQUERY/JAVASCRIPT/PHP', image: bnf, url: 'http://bnfsolution.co.kr' },
+const expertise = [
+  {
+    title: '화면 구현',
+    description: '시맨틱 마크업과 유연한 레이아웃으로 반응형 화면을 구현합니다. 키보드 탐색과 읽기 순서도 함께 고려합니다.',
+    tools: 'HTML · CSS · SCSS · 반응형 웹 · 웹 접근성',
+  },
+  {
+    title: '인터랙션',
+    description: '화면 전환과 요소의 상태 변화를 구현하고, 터치 환경과 모션 설정에 맞춰 움직임을 조정합니다.',
+    tools: 'JavaScript · jQuery · GSAP',
+  },
+  {
+    title: '협업과 운영',
+    description: '디자인과 개발 사이의 구현 사항을 조율하고, 페이지와 게시판 구축부터 운영·유지보수까지 맡아왔습니다.',
+    tools: 'Git · Figma · Jira · Slack · Gulp · Photoshop',
+  },
 ];
 
 export function Home() {
+  const [isPaused, setIsPaused] = useState(false);
   return (
     <section className="home" id="home" aria-labelledby="home-title">
-      <h2 id="home-title" className="visually-hidden">홈</h2>
-      <img src={mainBg} alt="" className="home__bg" aria-hidden="true" decoding="async" />
-      <div className="home__text">
-        <p className="home__kicker">HELLO.</p>
-        <p className="home__title">WEB PUBLISHER.</p>
+      <div className="home__marquee" aria-hidden="true" data-paused={isPaused}>
+        <div className="home__marquee-track">
+          <span>WEB PUBLISHER · PORTFOLIO ·</span>
+          <span>WEB PUBLISHER · PORTFOLIO ·</span>
+        </div>
       </div>
-      <div className="home__scroll-indicator" aria-hidden="true"><span /></div>
+      <div className="shell home__inner">
+        <h1 className="home__title home__enter" id="home-title" lang="en">
+          <span>JOMIHYUN</span>
+          <span>PORTFOLIO</span>
+        </h1>
+        <div className="home__description home__enter">
+          <p>안녕하세요. 웹에이전시 경력 5년 차 웹 퍼블리셔 조미현입니다.</p>
+          <p>반응형 화면 구현부터 웹 접근성, 인터랙션과 운영까지 함께합니다.</p>
+        </div>
+        <div className="home__actions home__enter">
+          <a className="home__scroll-indicator" href="#work">작업 보기 <span aria-hidden="true">↓</span></a>
+          <button
+            className="home__motion-toggle"
+            type="button"
+            aria-pressed={isPaused}
+            onClick={() => setIsPaused((paused) => !paused)}
+          >
+            배경 모션 일시정지
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WorkCard({ project, index, onOpen }) {
+  return (
+    <article className="work-card">
+      <div className="work-card__image">
+        <img
+          src={project.smallImage}
+          srcSet={`${project.smallImage} 660w, ${project.largeImage} 1320w`}
+          sizes="(min-width: 80rem) 736px, (min-width: 58rem) 64vw, 88vw"
+          width="660" height="400"
+          alt={`${project.title} 작업 화면`}
+          loading="lazy" decoding="async"
+        />
+      </div>
+      <div className="work-card__info">
+        <div>
+          <p className="work-card__meta">
+            <span className="work-card__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            {project.type} · {project.period}
+          </p>
+          <h3>{project.title}</h3>
+          <p className="work-card__scope">{project.scope.join(' · ')}</p>
+          <p className="work-card__stack">{projectStack.join(' · ')}</p>
+        </div>
+        <button
+          className="work-card__link"
+          type="button"
+          aria-label={`${project.title} 프로젝트 상세 보기`}
+          aria-haspopup="dialog"
+          onClick={(event) => onOpen(project, event.currentTarget)}
+        />
+      </div>
+    </article>
+  );
+}
+
+export function Works() {
+  const { stageRef, viewportRef, edges, move } = useWorkGallery();
+  const [selected, setSelected] = useState(null);
+  const triggerRef = useRef(null);
+
+  function openProject(project, trigger) {
+    triggerRef.current = trigger;
+    setSelected(project);
+  }
+
+  function closeProject() {
+    setSelected(null);
+    triggerRef.current?.focus();
+  }
+
+  return (
+    <section className="work section-space" id="work" aria-labelledby="work-title">
+      <div className="shell">
+        <div className="work-stage" ref={stageRef}>
+          <div className="work-stage__sticky">
+            <div className="section-heading">
+              <SectionTitle id="work-title" text="Selected" emphasis="works." />
+              <p>메인 화면부터 상세 페이지, 게시판과 운영까지 담당한 웹에이전시 프로젝트입니다.</p>
+            </div>
+            <div className="work__toolbar">
+              <p>{works.length}개 프로젝트</p>
+              <div className="work__controls" role="group" aria-label="프로젝트 탐색">
+                <button type="button" aria-label="이전 프로젝트" aria-disabled={edges.start} onClick={() => !edges.start && move(-1)}>←</button>
+                <button type="button" aria-label="다음 프로젝트" aria-disabled={edges.end} onClick={() => !edges.end && move(1)}>→</button>
+              </div>
+            </div>
+            <div className="work__viewport" ref={viewportRef}>
+              <div className="work__list">
+                {works.map((project, index) => (
+                  <WorkCard key={project.id} project={project} index={index} onOpen={openProject} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {selected && <ProjectDetail project={selected} onClose={closeProject} />}
     </section>
   );
 }
 
 export function About() {
   return (
-    <section className="about" id="about" aria-labelledby="about-title">
-      <div className="about__inner">
-        <h2 className="section-title" id="about-title">About Me</h2>
+    <section className="about section-space" id="about" aria-labelledby="about-title">
+      <div className="shell">
+        <div className="section-heading">
+          <SectionTitle id="about-title" text="About" emphasis="me." />
+        </div>
         <div className="profile">
-          <span className="profile__bg-text profile__bg-text--01" aria-hidden="true">나로 말할 것 같으면</span>
-          <span className="profile__bg-text profile__bg-text--02" aria-hidden="true">저는 이런걸 잘해요!</span>
+          <figure className="profile__image" data-reveal>
+            <img src={profileImage} alt="프로필 사진" width="600" height="800" loading="lazy" decoding="async" />
+          </figure>
           <div className="profile__content">
-            <figure className="profile__image">
-              <img src={profileImage} alt="조미현의 프로필 사진" loading="lazy" decoding="async" />
-              <figcaption className="visually-hidden">프로필 사진</figcaption>
-            </figure>
-            <div className="profile__info">
-              <h3 className="profile__title">배움이 즐거운 웹퍼블리셔 조미현입니다.</h3>
-              <p className="profile__desc">
-                새로운 것을 배우는 건 매우 설레는 일입니다.<br className="mo" aria-hidden="true" />
-                항상 설레는 마음으로 배움에 감사하며 업무에 임하겠습니다.
-              </p>
+            <div className="profile__info" data-reveal>
+              <h3>조미현</h3>
+              <p className="profile__role">웹에이전시 5년 차 웹 퍼블리셔</p>
+              <p>새로운 기술을 배우는 즐거움을 바탕으로, 디자인 의도를 다양한 화면에 옮기고 운영 과정에서도 다루기 쉬운 코드를 작성합니다.</p>
+            </div>
+            <div className="profile__skills">
+              {expertise.map(({ title, description, tools }) => (
+                <article className="profile__expertise" key={title} data-reveal>
+                  <h3>{title}</h3>
+                  <div>
+                    <p>{description}</p>
+                    <p className="profile__tools">{tools}</p>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
-          <section className="skills" aria-labelledby="skills-title">
-            <h3 className="skills__title" id="skills-title">My Skill</h3>
-            <ul className="skills__list">{skills.map((skill) => <li className="skills__item" key={skill}><span>{skill}</span></li>)}</ul>
-          </section>
         </div>
       </div>
     </section>
   );
 }
 
-export function Works() {
-  return (
-    <section className="work" id="work" aria-labelledby="work-title">
-      <div className="work__inner">
-        <h2 className="section-title" id="work-title">WORKS.</h2>
-        <div className="work__list">
-          {works.map((work) => (
-            <article className="work-card" key={work.name}>
-              <span className="work-card__bg-text">{work.name}</span>
-              <div className="work-card__image"><img src={work.image} alt={work.name} loading="lazy" decoding="async" /></div>
-              <div className="work-card__info">
-                <p className="work-card__title">{work.title}</p>
-                <p className="work-card__desc">{work.description}</p>
-                <p className="work-card__stack">{work.stack}</p>
-                <a className="work-card__link" href={work.url} target="_blank" rel="noopener noreferrer">
-                  Learn More<i className="fi-rr-arrow-right" aria-hidden="true" />
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+const email = 'wga717@naver.com';
 
 export function Contact() {
   return (
     <footer className="footer contact" id="contact" aria-labelledby="contact-title">
-      <h2 className="section-title" id="contact-title">Contact.</h2>
-      <a href="mailto:wga717@naver.com" className="contact__email">wga717@naver.com</a>
-      <p className="contact__notice">
-        2022 All right reserved<br />
-        본 사이트는 상업적 목적이 아닌 개인 포트폴리오 사이트로 제작되었습니다.
-      </p>
+      <div className="shell">
+        <div className="contact__main">
+          <h2 id="contact-title" data-reveal>같이 만들 웹사이트가 있나요?</h2>
+          <a className="contact__address" href={`mailto:${email}`} aria-label={email} data-reveal-letters>
+            <RevealLetters text={email} />
+          </a>
+          <div className="contact__message" data-reveal>
+            <p>협업 제안이나 포트폴리오에 관해 궁금한 점이 있다면 편하게 연락해 주세요.</p>
+            <a className="contact__cta" href={`mailto:${email}`}>메일 보내기 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div className="contact__bottom">
+          <p>© 2026 조미현</p>
+          <div className="contact__links">
+            <a href={portfolioRepository}>GitHub <span aria-hidden="true">↗</span></a>
+            <a href="#top">맨 위로 <span aria-hidden="true">↑</span></a>
+          </div>
+        </div>
+      </div>
     </footer>
   );
 }

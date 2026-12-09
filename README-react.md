@@ -1,28 +1,15 @@
-# React + Vite migration
+# 조미현 웹 퍼블리셔 포트폴리오
 
-This branch migrates the portfolio to React 19 and Vite 7 while retaining the original CSS, SCSS sources, assets, and GSAP scroll effects.
+React와 Vite로 구성한 웹 퍼블리셔 포트폴리오입니다.
 
-## Run locally
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 npm run build
-npm run preview
 ```
 
-## Structure
-
-- `src/components/Header.jsx`: menu interaction, focus and keyboard handling, navigation
-- `src/components/Sections.jsx`: Home, About, Works, Contact content
-- `src/hooks/usePortfolioAnimations.js`: GSAP + ScrollTrigger lifecycle, responsive effects and cleanup
-- `src/App.jsx`: scroll-dependent UI and custom cursor
-- `css/`, `images/`: original source styles and media assets retained
-
-The original `main.js`, SCSS and other legacy files are left unchanged for comparison, but the Vite entry no longer loads jQuery, ScrollMagic or TweenMax. Work images are imported so Vite can bundle their paths. The old `node_modules/` directory is ignored going forward but remains present in Git history and in this branch until explicitly removed.
-
-## Notes
-
-- Check all breakpoints, fixed/pinned GSAP sections, menu keyboard focus, and external work links in a browser after installing dependencies.
-- The original HTML referenced `#work` and `#contact` without those IDs. This migration adds the missing anchors.
-- Runtime/browser visual comparison and `npm run build` must be run locally or in CI; they have not been executed within the GitHub connector.
+- `src/data/portfolio.js`에서 프로젝트 제목, 기간, 담당 범위, 기술, 링크를 관리합니다.
+- `src/components/`에는 섹션, 탐색, 프로젝트 상세를 구성하는 컴포넌트가 있습니다.
+- `css/style.css`에 색상, 타이포그래피, 반응형 레이아웃, 모션 스타일이 있습니다.
+- `images/optimized/`에는 기존 이미지에서 만든 화면 표시용 사본이 있습니다.
+- 루트의 `main.js`와 기존 SCSS 및 최소화 CSS는 이전 구현 자료입니다. 현재 진입점은 `index.html`과 `src/main.jsx`입니다.

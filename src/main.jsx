@@ -1,6 +1,5 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import '../css/reset.css';
 import '../css/style.css';
 import App from './App.jsx';
 
