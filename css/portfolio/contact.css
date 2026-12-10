@@ -1,0 +1,95 @@
+.contact { background: var(--ink); color: var(--light); }
+
+.contact__main {
+  display: grid;
+  justify-items: center;
+  gap: clamp(.8rem, 2.6vw, 1.85rem);
+  padding-block: clamp(4.5rem, 11vw, 10rem);
+  text-align: center;
+}
+.contact__main h2 {
+  font-size: clamp(1.12rem, 2.7vw, 1.8rem);
+  line-height: 1.35;
+  letter-spacing: -.04em;
+}
+.contact__address {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--accent);
+  font-size: clamp(1.35rem, 6.6vw, 6.25rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.065em;
+  text-decoration: none;
+}
+.contact__address:hover { text-decoration: underline; text-decoration-thickness: .035em; }
+.contact__message { display: grid; justify-items: center; gap: 1.25rem; }
+.contact__message p { max-width: 27rem; color: var(--soft-light); word-break: keep-all; }
+.contact__cta {
+  padding-inline: 1rem;
+  border: 1px solid var(--soft-light);
+  border-radius: 99px;
+  text-decoration: none;
+}
+.contact__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding-block: .5rem;
+  border-top: 1px solid #55564c;
+  color: var(--soft-light);
+  font-size: .875rem;
+}
+
+.back-to-top {
+  position: fixed;
+  z-index: 5;
+  right: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-right, 0px));
+  bottom: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: 0 .25rem 1rem rgb(16 17 14 / 18%);
+  font-size: 1.25rem;
+  line-height: 1;
+  text-decoration: none;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.back-to-top[data-visible="true"] {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.back-to-top:is(:hover, :focus-visible) {
+  background: var(--ink);
+  color: var(--accent);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--ink);
+  box-shadow: 0 0 0 4px var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back-to-top {
+    transform: translateY(.65rem);
+    transition: opacity .22s var(--ease), transform .22s var(--ease),
+      background-color .18s ease, color .18s ease, visibility .22s;
+  }
+
+  .back-to-top[data-visible="true"] { transform: translateY(0); }
+  .back-to-top span { transition: transform .18s var(--ease); }
+  .back-to-top:is(:hover, :focus-visible) span { transform: translateY(-.18rem); }
+  .back-to-top[data-visible="true"]:active { transform: scale(.94); }
+}

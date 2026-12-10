@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import profileImage from '../../images/optimized/jmh-600.jpg';
-import { portfolioRepository, projectStack, works } from '../data/portfolio.js';
+import { projectStack, works } from '../data/portfolio.js';
 import ProjectDetail from './ProjectDetail.jsx';
 import SectionTitle, { RevealLetters } from './SectionTitle.jsx';
 import useWorkGallery from '../hooks/useWorkGallery.js';
@@ -24,10 +24,9 @@ const expertise = [
 ];
 
 export function Home() {
-  const [isPaused, setIsPaused] = useState(false);
   return (
     <section className="home" id="home" aria-labelledby="home-title">
-      <div className="home__marquee" aria-hidden="true" data-paused={isPaused}>
+      <div className="home__marquee" aria-hidden="true">
         <div className="home__marquee-track">
           <span>WEB PUBLISHER · PORTFOLIO ·</span>
           <span>WEB PUBLISHER · PORTFOLIO ·</span>
@@ -42,17 +41,6 @@ export function Home() {
           <p>안녕하세요. 웹에이전시 경력 5년 차 웹 퍼블리셔 조미현입니다.</p>
           <p>반응형 화면 구현부터 웹 접근성, 인터랙션과 운영까지 함께합니다.</p>
         </div>
-        <div className="home__actions home__enter">
-          <a className="home__scroll-indicator" href="#work">작업 보기 <span aria-hidden="true">↓</span></a>
-          <button
-            className="home__motion-toggle"
-            type="button"
-            aria-pressed={isPaused}
-            onClick={() => setIsPaused((paused) => !paused)}
-          >
-            배경 모션 일시정지
-          </button>
-        </div>
       </div>
     </section>
   );
@@ -66,9 +54,11 @@ function WorkCard({ project, index, onOpen }) {
           src={project.smallImage}
           srcSet={`${project.smallImage} 660w, ${project.largeImage} 1320w`}
           sizes="(min-width: 80rem) 736px, (min-width: 58rem) 64vw, 88vw"
-          width="660" height="400"
+          width="660"
+          height="400"
           alt={`${project.title} 작업 화면`}
-          loading="lazy" decoding="async"
+          loading="lazy"
+          decoding="async"
         />
       </div>
       <div className="work-card__info">
@@ -82,7 +72,7 @@ function WorkCard({ project, index, onOpen }) {
           <p className="work-card__stack">{projectStack.join(' · ')}</p>
         </div>
         <button
-          className="work-card__link"
+          className="work-card__button"
           type="button"
           aria-label={`${project.title} 프로젝트 상세 보기`}
           aria-haspopup="dialog"
@@ -120,8 +110,22 @@ export function Works() {
             <div className="work__toolbar">
               <p>{works.length}개 프로젝트</p>
               <div className="work__controls" role="group" aria-label="프로젝트 탐색">
-                <button type="button" aria-label="이전 프로젝트" aria-disabled={edges.start} onClick={() => !edges.start && move(-1)}>←</button>
-                <button type="button" aria-label="다음 프로젝트" aria-disabled={edges.end} onClick={() => !edges.end && move(1)}>→</button>
+                <button
+                  type="button"
+                  aria-label="이전 프로젝트"
+                  aria-disabled={edges.start}
+                  onClick={() => !edges.start && move(-1)}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  aria-label="다음 프로젝트"
+                  aria-disabled={edges.end}
+                  onClick={() => !edges.end && move(1)}
+                >
+                  →
+                </button>
               </div>
             </div>
             <div className="work__viewport" ref={viewportRef}>
@@ -148,7 +152,14 @@ export function About() {
         </div>
         <div className="profile">
           <figure className="profile__image" data-reveal>
-            <img src={profileImage} alt="프로필 사진" width="600" height="800" loading="lazy" decoding="async" />
+            <img
+              src={profileImage}
+              alt="프로필 사진"
+              width="600"
+              height="800"
+              loading="lazy"
+              decoding="async"
+            />
           </figure>
           <div className="profile__content">
             <div className="profile__info" data-reveal>
@@ -156,17 +167,15 @@ export function About() {
               <p className="profile__role">웹에이전시 5년 차 웹 퍼블리셔</p>
               <p>새로운 기술을 배우는 즐거움을 바탕으로, 디자인 의도를 다양한 화면에 옮기고 운영 과정에서도 다루기 쉬운 코드를 작성합니다.</p>
             </div>
-            <div className="profile__skills">
-              {expertise.map(({ title, description, tools }) => (
-                <article className="profile__expertise" key={title} data-reveal>
-                  <h3>{title}</h3>
-                  <div>
-                    <p>{description}</p>
-                    <p className="profile__tools">{tools}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
+            {expertise.map(({ title, description, tools }) => (
+              <article className="profile__expertise" key={title} data-reveal>
+                <h3>{title}</h3>
+                <div>
+                  <p>{description}</p>
+                  <p className="profile__tools">{tools}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </div>
@@ -175,29 +184,51 @@ export function About() {
 }
 
 const email = 'wga717@naver.com';
+const emailHref = `mailto:${email}`;
+
+function BackToTop() {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    function updateVisibility() {
+      setIsVisible(window.scrollY >= window.innerHeight / 2);
+    }
+
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+    return () => {
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+    };
+  }, []);
+
+  return (
+    <a className="back-to-top" href="#top" aria-label="맨 위로" data-visible={isVisible}>
+      <span aria-hidden="true">↑</span>
+    </a>
+  );
+}
 
 export function Contact() {
   return (
-    <footer className="footer contact" id="contact" aria-labelledby="contact-title">
+    <footer className="contact" id="contact" aria-labelledby="contact-title">
       <div className="shell">
         <div className="contact__main">
           <h2 id="contact-title" data-reveal>같이 만들 웹사이트가 있나요?</h2>
-          <a className="contact__address" href={`mailto:${email}`} aria-label={email} data-reveal-letters>
+          <a className="contact__address" href={emailHref} aria-label={email} data-reveal-letters>
             <RevealLetters text={email} />
           </a>
           <div className="contact__message" data-reveal>
             <p>협업 제안이나 포트폴리오에 관해 궁금한 점이 있다면 편하게 연락해 주세요.</p>
-            <a className="contact__cta" href={`mailto:${email}`}>메일 보내기 <span aria-hidden="true">↗</span></a>
+            <a className="contact__cta" href={emailHref}>메일 보내기</a>
           </div>
         </div>
         <div className="contact__bottom">
           <p>© 2026 조미현</p>
-          <div className="contact__links">
-            <a href={portfolioRepository}>GitHub <span aria-hidden="true">↗</span></a>
-            <a href="#top">맨 위로 <span aria-hidden="true">↑</span></a>
-          </div>
         </div>
       </div>
+      <BackToTop />
     </footer>
   );
 }
